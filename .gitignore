@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 配置文件（包含敏感信息）
+config.json
+.env
+
+# 日志文件
+logs.json
+output.log
+last_ip.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db

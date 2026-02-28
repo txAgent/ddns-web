@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDNS管理 - 腾讯云DNSPod</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+    h2 {
+      color: #555;
+      margin-bottom: 16px;
+      font-size: 18px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 8px;
+    }
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .status-item {
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+    .status-item label {
+      display: block;
+      color: #888;
+      font-size: 12px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .status-item .value {
+      color: #333;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .status-item.success { border-left-color: #10b981; }
+    .status-item.warning { border-left-color: #f59e0b; }
+    .status-item.error { border-left-color: #ef4444; }
+    .btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    .btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .log-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .log-item {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .log-item:last-child {
+      border-bottom: none;
+    }
+    .log-time {
+      color: #888;
+      font-size: 12px;
+      min-width: 140px;
+    }
+    .log-msg {
+      flex: 1;
+      color: #333;
+    }
+    .log-item.success .log-msg { color: #10b981; }
+    .log-item.error .log-msg { color: #ef4444; }
+    .log-item.warning .log-msg { color: #f59e0b; }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .badge-info { background: #e0e7ff; color: #667eea; }
+    .badge-success { background: #d1fae5; color: #10b981; }
+    .badge-error { background: #fee2e2; color: #ef4444; }
+    .badge-warning { background: #fef3c7; color: #f59e0b; }
+    .ip-display {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 24px;
+      color: #667eea;
+      text-align: center;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+    .refresh-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-left: 8px;
+    }
+    .refresh-indicator.active {
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>DDNS 管理面板</h1>
+      <p class="subtitle">腾讯云 DNSPod 动态DNS更新服务</p>
+      
+      <div class="status-grid">
+        <div class="status-item">
+          <label>域名</label>
+          <div class="value" id="domain">加载中...</div>
+        </div>
+        <div class="status-item">
+          <label>检查间隔</label>
+          <div class="value" id="interval">加载中...</div>
+        </div>
+        <div class="status-item">
+          <label>上次检查</label>
+          <div class="value" id="lastCheck">加载中...</div>
+        </div>
+      </div>
+
+      <div class="ip-display">
+        <span id="currentIP">获取中...</span>
+        <span class="refresh-indicator" id="refreshIndicator"></span>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn" onclick="checkNow()">立即检查</button>
+        <button class="btn" onclick="refreshStatus()">刷新状态</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>操作日志</h2>
+      <div class="log-list" id="logList">
+        <div class="loading">
+          <div class="spinner"></div>
+          加载中...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let refreshing = false;
+
+    async function api(url) {
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    async function refreshStatus() {
+      if (refreshing) return;
+      refreshing = true;
+      document.getElementById('refreshIndicator').classList.add('active');
+      
+      try {
+        const statusRes = await api('/api/status');
+        if (statusRes.success) {
+          const data = statusRes.data;
+          document.getElementById('domain').textContent = `${data.config.subDomain}.${data.config.domain}`;
+          document.getElementById('interval').textContent = `${data.config.checkInterval}秒`;
+          document.getElementById('lastCheck').textContent = data.status.lastCheckTime 
+            ? new Date(data.status.lastCheckTime).toLocaleString() 
+            : '从未检查';
+          document.getElementById('currentIP').textContent = data.status.currentPublicIP || '未知';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      refreshing = false;
+      document.getElementById('refreshIndicator').classList.remove('active');
+    }
+
+    async function checkNow() {
+      const btn = document.querySelector('.btn');
+      btn.disabled = true;
+      btn.textContent = '检查中...';
+      
+      try {
+        const res = await api('/api/check');
+        if (res.success) {
+          const msg = res.updated 
+            ? `✓ ${res.message}` 
+            : res.message;
+          alert(msg);
+        } else {
+          alert('检查失败: ' + res.error);
+        }
+      } catch (e) {
+        alert('请求失败: ' + e.message);
+      }
+      
+      btn.disabled = false;
+      btn.textContent = '立即检查';
+      await refreshStatus();
+      loadLogs();
+    }
+
+    async function loadLogs() {
+      try {
+        const res = await api('/api/logs');
+        if (res.success && res.data.length > 0) {
+          const html = res.data.map(log => {
+            const time = new Date(log.time).toLocaleString();
+            const badgeClass = `badge-${log.type}`;
+            return `
+              <div class="log-item ${log.type}">
+                <span class="log-time">${time}</span>
+                <span class="log-msg">${log.message}</span>
+              </div>
+            `;
+          }).join('');
+          document.getElementById('logList').innerHTML = html;
+        } else {
+          document.getElementById('logList').innerHTML = '<div class="log-item">暂无日志</div>';
+        }
+      } catch (e) {
+        document.getElementById('logList').innerHTML = '<div class="log-item error">加载失败</div>';
+      }
+    }
+
+    refreshStatus();
+    loadLogs();
+    setInterval(() => {
+      refreshStatus();
+      loadLogs();
+    }, 10000);
+  </script>
+</body>
+</html>

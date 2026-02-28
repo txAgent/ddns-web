@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    "last_ip.txt",
+    "logs.json",
+    "output.log",
+    "*.log"
+  ],
+  "ext": "js,json"
+}

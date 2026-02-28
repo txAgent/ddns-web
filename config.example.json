@@ -1,0 +1,9 @@
+{
+  "secretId": "YOUR_SECRET_ID",
+  "secretKey": "YOUR_SECRET_KEY",
+  "domain": "yourdomain.com",
+  "subDomain": "@",
+  "recordType": "A",
+  "checkInterval": 300,
+  "port": 3000
+}

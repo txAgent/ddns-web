@@ -1,0 +1,16 @@
+{
+  "name": "ddns-web",
+  "version": "1.0.0",
+  "description": "腾讯云DNSPod动态DNS Web管理工具",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "tencentcloud-sdk-nodejs": "^4.0.0",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^7.1.5"
+  }
+}
